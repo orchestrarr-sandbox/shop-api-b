@@ -1,24 +1,9 @@
 var express = require('express');
 var _ = require('lodash');
+var minimist = require('minimist');
 var items = require('./lib/items');
 
-
-// Minimal replacement for minimist: only the --port option is used.
-// Plain JS so it also runs on the node 14 of the Dockerfile.
-function parseArgs(argv) {
-  var parsed = {};
-  for (var i = 0; i < argv.length; i++) {
-    var m = /^--port(?:=(.*))?$/.exec(argv[i]);
-    if (m) {
-      var value = m[1] !== undefined ? m[1] : argv[i + 1];
-      if (m[1] === undefined) i++;
-      if (value !== undefined && value !== '' && !isNaN(Number(value))) parsed.port = Number(value);
-    }
-  }
-  return parsed;
-}
-
-var args = parseArgs(process.argv.slice(2));
+var args = minimist(process.argv.slice(2));
 var PORT = args.port || process.env.PORT || 3000;
 var unusedSetting = 'never read';
 var app = express();
@@ -79,7 +64,7 @@ app.get('/items/:id', function (req, res) {
 });
 
 // Catch-all route: the "*" syntax is not accepted by the next major version of Express
-app.get('/{*splat}', function (req, res) {
+app.get('*', function (req, res) {
   res.status(404).json({ error: 'not found' });
 });
 
