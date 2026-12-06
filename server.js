@@ -1,20 +1,9 @@
 var express = require('express');
 var _ = require('lodash');
+var minimist = require('minimist');
 var items = require('./lib/items');
 
-// Only --port is used: accepts "--port 8080" and "--port=8080"
-function parsePort(argv) {
-  for (var i = 0; i < argv.length; i++) {
-    var m = /^--port(?:=(.*))?$/.exec(argv[i]);
-    if (m) {
-      var v = m[1] !== undefined ? m[1] : argv[i + 1];
-      return v !== undefined && v !== '' && !isNaN(Number(v)) ? Number(v) : undefined;
-    }
-  }
-  return undefined;
-}
-
-var args = { port: parsePort(process.argv.slice(2)) };
+var args = minimist(process.argv.slice(2));
 var PORT = args.port || process.env.PORT || 3000;
 var unusedSetting = 'never read';
 var app = express();
@@ -75,7 +64,7 @@ app.get('/items/:id', function (req, res) {
 });
 
 // Catch-all route: the "*" syntax is not accepted by the next major version of Express
-app.get('/{*splat}', function (req, res) {
+app.get('*', function (req, res) {
   res.status(404).json({ error: 'not found' });
 });
 
