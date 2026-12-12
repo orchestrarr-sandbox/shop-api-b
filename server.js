@@ -1,21 +1,10 @@
 var express = require('express');
 var _ = require('lodash');
+var minimist = require('minimist');
 var items = require('./lib/items');
 
-// Reads --port <n> or --port=<n> (util.parseArgs is not available on node 14)
-function parsePort(argv) {
-  for (var i = 0; i < argv.length; i++) {
-    if (argv[i] === '--port' && i + 1 < argv.length) {
-      return argv[i + 1];
-    }
-    if (argv[i].indexOf('--port=') === 0) {
-      return argv[i].slice('--port='.length);
-    }
-  }
-  return undefined;
-}
-
-var PORT = parsePort(process.argv.slice(2)) || process.env.PORT || 3000;
+var args = minimist(process.argv.slice(2));
+var PORT = args.port || process.env.PORT || 3000;
 var unusedSetting = 'never read';
 var app = express();
 var requestCount = 0;
@@ -74,8 +63,8 @@ app.get('/items/:id', function (req, res) {
   }
 });
 
-// Catch-all route: Express 5 requires a named wildcard (path-to-regexp v8)
-app.get('/{*splat}', function (req, res) {
+// Catch-all route: the "*" syntax is not accepted by the next major version of Express
+app.get('*', function (req, res) {
   res.status(404).json({ error: 'not found' });
 });
 
